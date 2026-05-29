@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brain Stroke Prediction</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+            width: 100%;
+            max-width: 600px; /* A clean, single-card width */
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 500;
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: #0056b3;
+        }
+        
+        .form-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            flex: 1;
+            position: relative;
+        }
+        
+        .form-group.full-width {
+            flex-basis: 100%;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .label-icon {
+            width: 18px;
+            height: 18px;
+            margin-right: 8px;
+            color: #007bff;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1em;
+            background-color: #fdfdfd;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        ::placeholder {
+            color: #bbb;
+            opacity: 1;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0,123,255,0.15);
+            outline: none;
+        }
+
+        h2 {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #333;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 25px;
+            margin-bottom: 20px;
+        }
+        
+        /* --- Tooltip Styling --- */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 8px;
+            cursor: help;
+        }
+        .tooltip-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: #aaa;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 220px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -110px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.9em;
+            font-weight: 400;
+        }
+        .tooltip .tooltip-text::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #555 transparent transparent transparent;
+        }
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* --- Live Feedback Styling --- */
+        .input-feedback {
+            font-size: 0.85em;
+            font-weight: 500;
+            padding: 3px 8px;
+            border-radius: 12px;
+            color: white;
+            background-color: #aaa;
+            position: absolute;
+            top: 0;
+            right: 0;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        /* Colors for feedback */
+        .feedback-green { background-color: #5cb85c; }
+        .feedback-orange { background-color: #f0ad4e; }
+        .feedback-red { background-color: #d9534f; }
+
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1em;
+            font-weight: 500;
+            color: white;
+            background: linear-gradient(to right, #007bff, #0056b3);
+            border: none;
+            border-radius: 8px;
+            text-align: center;
+            text-decoration: none;
+            margin-top: 25px;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.2);
+        }
+        .btn-submit:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- Icon definitions (for labels) -->
+    <svg width="0" height="0" style="position:absolute; display:none;">
+        <symbol id="icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></symbol>
+        <symbol id="icon-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></symbol>
+        <symbol id="icon-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></symbol>
+        <symbol id="icon-glucose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></symbol>
+        <symbol id="icon-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"></path><path d="M21 3l-8.5 8.5"></path><path d="M11 3l10 10"></path></symbol>
+        <symbol id="icon-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></symbol>
+        <symbol id="icon-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></symbol>
+        <symbol id="icon-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></symbol>
+        <symbol id="icon-smoking" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h14v4H2z"></path><path d="M16 12H2"></path><path d="M7 12v-2c1.5-1 3-2 3-4"></path><path d="M11 12v-2c1.5-1 3-2 3-4"></path></symbol>
+    </svg>
+
+    <div class="card">
+        <h1>Brain Stroke Prediction</h1>
+        
+        <form action="{{ url_for('index') }}" method="POST">
+            
+            <h2>Personal Information</h2>
+            
+            <div class="form-group full-width">
+                <label for="name">
+                    <svg class="label-icon"><use href="#icon-user"></use></svg>
+                    Full Name
+                </label>
+                <input type="text" id="name" name="name" placeholder="e.g., John Doe" required>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="age">
+                        <svg class="label-icon"><use href="#icon-calendar"></use></svg>
+                        Age
+                    </label>
+                    <input type="number" id="age" name="age" min="1" max="120" placeholder="e.g., 55" required>
+                </div>
+                <div class="form-group">
+                    <label for="gender">
+                        <svg class="label-icon"><use href="#icon-users"></use></svg>
+                        Gender
+                    </label>
+                    <select id="gender" name="gender" required>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <h2>Medical History</h2>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="avg_glucose_level">
+                        <svg class="label-icon"><use href="#icon-glucose"></use></svg>
+                        Average Glucose Level
+                        <span class="tooltip">
+                            <span class="tooltip-icon">?</span>
+                            <span class="tooltip-text">Your average blood sugar level. A normal non-fasting level is typically below 125 mg/dL.</span>
+                        </span>
+                        <!-- NEW: Feedback Tag -->
+                        <span id="glucose-feedback" class="input-feedback"></span>
+                    </label>
+                    <input type="number" id="avg_glucose_level" name="avg_glucose_level" step="0.1" placeholder="e.g., 110.5" required>
+                </div>
+                <div class="form-group">
+                    <label for="bmi">
+                        <svg class="label-icon"><use href="#icon-scale"></use></svg>
+                        BMI
+                        <span class="tooltip">
+                            <span class="tooltip-icon">?</span>
+                            <span class="tooltip-text">Body Mass Index. A healthy BMI is typically between 18.5 and 24.9.</span>
+                        </span>
+                        <!-- NEW: Feedback Tag -->
+                        <span id="bmi-feedback" class="input-feedback"></span>
+                    </label>
+                    <input type="number" id="bmi" name="bmi" step="0.1" placeholder="e.g., 24.7" required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="hypertension">
+                        <svg class="label-icon"><use href="#icon-heart"></use></svg>
+                        Hypertension
+                        <span class="tooltip">
+                            <span class="tooltip-icon">?</span>
+                            <span class="tooltip-text">Have you been diagnosed with high blood pressure by a doctor?</span>
+                        </span>
+                    </label>
+                    <select id="hypertension" name="hypertension" required>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="heart_disease">
+                        <svg class="label-icon"><use href="#icon-heart"></use></svg>
+                        Heart Disease
+                        <span class="tooltip">
+                            <span class="tooltip-icon">?</span>
+                            <span class="tooltip-text">Have you been diagnosed with any heart condition (e.g., atrial fibrillation)?</span>
+                        </span>
+                    </label>
+                    <select id="heart_disease" name="heart_disease" required>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+            </div>
+            
+            <h2>Lifestyle Factors</h2>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="ever_married">
+                        <svg class="label-icon"><use href="#icon-users"></use></svg>
+                        Ever Married
+                    </label>
+                    <select id="ever_married" name="ever_married" required>
+                        <option value="No">No</option>
+                        <option value="Yes">Yes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="Residence_type">
+                        <svg class="label-icon"><use href="#icon-home"></use></svg>
+                        Residence Type
+                    </label>
+                    <select id="Residence_type" name="Residence_type" required>
+                        <option value="Urban">Urban</option>
+                        <option value="Rural">Rural</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="work_type">
+                        <svg class="label-icon"><use href="#icon-briefcase"></use></svg>
+                        Work Type
+                    </label>
+                    <select id="work_type" name="work_type" required>
+                        <option value="Private">Private</option>
+                        <option value="Self-employed">Self-employed</option>
+                        <option value="Govt_job">Govt_job</option>
+                        <option value="children">children</option>
+                        <option value="Never_worked">Never_worked</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="smoking_status">
+                        <svg class="label-icon"><use href="#icon-smoking"></use></svg>
+                        Smoking Status
+                    </label>
+                    <select id="smoking_status" name="smoking_status" required>
+                        <option value="never smoked">never smoked</option>
+                        <option value="formerly smoked">formerly smoked</option>
+                        <option value="smokes">smokes</option>
+                        <option value="Unknown">Unknown</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Predict Stroke Risk</button>
+            
+        </form>
+    </div>
+
+    <!-- JavaScript for Live Feedback -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const bmiInput = document.getElementById('bmi');
+            const bmiFeedback = document.getElementById('bmi-feedback');
+            
+            const glucoseInput = document.getElementById('avg_glucose_level');
+            const glucoseFeedback = document.getElementById('glucose-feedback');
+
+            // Listen for input on the BMI field
+            bmiInput.addEventListener('input', function() {
+                const bmi = parseFloat(this.value);
+                if (isNaN(bmi) || bmi <= 0) {
+                    bmiFeedback.style.opacity = '0';
+                    return;
+                }
+                
+                bmiFeedback.style.opacity = '1';
+                
+                if (bmi < 18.5) {
+                    bmiFeedback.textContent = 'Underweight';
+                    bmiFeedback.className = 'input-feedback feedback-orange';
+                } else if (bmi >= 18.5 && bmi < 25) {
+                    bmiFeedback.textContent = 'Healthy';
+                    bmiFeedback.className = 'input-feedback feedback-green';
+                } else if (bmi >= 25 && bmi < 30) {
+                    bmiFeedback.textContent = 'Overweight';
+                    bmiFeedback.className = 'input-feedback feedback-orange';
+                } else {
+                    bmiFeedback.textContent = 'Obese';
+                    bmiFeedback.className = 'input-feedback feedback-red';
+                }
+            });
+
+            // Listen for input on the Glucose field
+            glucoseInput.addEventListener('input', function() {
+                const glucose = parseFloat(this.value);
+                if (isNaN(glucose) || glucose <= 0) {
+                    glucoseFeedback.style.opacity = '0';
+                    return;
+                }
+
+                glucoseFeedback.style.opacity = '1';
+                
+                if (glucose < 100) {
+                    glucoseFeedback.textContent = 'Normal';
+                    glucoseFeedback.className = 'input-feedback feedback-green';
+                } else if (glucose >= 100 && glucose < 126) {
+                    glucoseFeedback.textContent = 'Elevated';
+                    glucoseFeedback.className = 'input-feedback feedback-orange';
+                } else {
+                    glucoseFeedback.textContent = 'High';
+                    glucoseFeedback.className = 'input-feedback feedback-red';
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

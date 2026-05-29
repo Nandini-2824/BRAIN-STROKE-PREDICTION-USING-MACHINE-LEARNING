@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Stroke Risk Result</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            text-align: center;
+            font-weight: 500;
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        /* --- Gauge CSS --- */
+        .gauge-container {
+            width: 200px;
+            height: 200px;
+            position: relative;
+            margin: 0 auto 25px auto;
+        }
+        .gauge-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+        .gauge-track, .gauge-progress {
+            fill: none;
+            stroke-width: 16;
+            stroke-linecap: round;
+        }
+        .gauge-track {
+            stroke: #e9ecef;
+        }
+        .gauge-progress {
+            stroke: {{ gauge.color }};
+            stroke-dasharray: 282.7; /* 2 * PI * 45 */
+            stroke-dashoffset: 282.7;
+            transition: stroke-dashoffset 1.5s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+        .gauge-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        .gauge-percentage {
+            font-size: 2.8em;
+            font-weight: 700;
+            color: #333;
+        }
+        .gauge-label {
+            font-size: 1.1em;
+            font-weight: 500;
+            margin-top: 5px;
+            color: {{ gauge.color }};
+        }
+
+        /* --- Section Styling --- */
+        .result-section {
+            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+        }
+        .result-section h3 {
+            font-size: 1.2em;
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: #111;
+            margin-top: 0;
+        }
+        .result-section p {
+            margin: 0;
+            line-height: 1.6;
+            color: #555;
+        }
+        
+        /* --- Comparison Data --- */
+        .comparison-data {
+            text-align: center;
+            font-size: 1.1em;
+            margin-bottom: 25px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        /* --- Risk Breakdown --- */
+        .factor-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+        .factor-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .factor-item:last-child {
+            border-bottom: none;
+        }
+        .factor-name {
+            font-weight: 500;
+            color: #333;
+        }
+        .factor-value {
+            font-size: 0.9em;
+            color: #666;
+        }
+        .risk-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+            margin-left: 10px;
+        }
+        .risk-High { background-color: #d9534f; }
+        .risk-Medium { background-color: #f0ad4e; }
+        .risk-Low { background-color: #5cb85c; }
+
+        /* --- Disclaimer & Button --- */
+        .disclaimer {
+            font-size: 0.8em;
+            color: #999;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .btn-back {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            font-size: 1em;
+            font-weight: 500;
+            color: white;
+            background-color: #007bff;
+            border: none;
+            border-radius: 8px;
+            text-align: center;
+            text-decoration: none;
+            margin-top: 25px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-back:hover {
+            background-color: #0056b3;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Stroke Risk Result for {{ name }}</h2>
+
+        <!-- === 1. Animated Risk Gauge === -->
+        <div class="gauge-container" 
+             data-percentage="{{ prediction }}" 
+             data-color="{{ gauge.color }}" 
+             data-label="{{ gauge.label }}">
+            
+            <svg class="gauge-svg" viewBox="0 0 100 100">
+                <circle class="gauge-track" cx="50" cy="50" r="45"></circle>
+                <circle class="gauge-progress" cx="50" cy="50" r="45"></circle>
+            </svg>
+            <div class="gauge-text">
+                <div class="gauge-percentage">0.00%</div>
+                <div class="gauge-label">Loading...</div>
+            </div>
+        </div>
+
+        <!-- === 2. Comparison Data === -->
+        <div class="comparison-data">
+            <!-- The 'safe' filter tells Jinja to render the <strong> HTML tag -->
+            <p>{{ comparison | safe }}</p>
+        </div>
+
+        <!-- === 3. Medical Recommendation === -->
+        <div class="result-section">
+            <h3>Medical Recommendation</h3>
+            <p>{{ recommendation }}</p>
+        </div>
+
+        <!-- === 4. Personalized Risk Breakdown === -->
+        <div class="result-section">
+            <h3>Your Risk Breakdown</h3>
+            <ul class="factor-list">
+                
+                {% for factor in factors %}
+                <li class="factor-item">
+                    <div>
+                        <span class="factor-name">{{ factor.name }}</span><br>
+                        <span class="factor-value">{{ factor.value }}</span>
+                    </div>
+                    <span class="risk-badge risk-{{ factor.risk }}">{{ factor.risk }}</span>
+                </li>
+                {% endfor %}
+
+            </ul>
+        </div>
+
+        <!-- === 5. Disclaimer & Button === -->
+        <p class="disclaimer">
+            This tool provides an estimate for informational purposes only and is not
+            a medical diagnosis. Consult a healthcare professional for medical advice.
+        </p>
+        
+        <!-- This button just goes back to the form page -->
+        <a href="{{ url_for('index') }}" class="btn-back">Run New Prediction</a>
+
+    </div>
+
+    <!-- === JavaScript for Animation === -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const gauge = document.querySelector(".gauge-container");
+            const progressCircle = gauge.querySelector(".gauge-progress");
+            const percentageText = gauge.querySelector(".gauge-percentage");
+            const labelText = gauge.querySelector(".gauge-label");
+
+            // Get values from the data attributes we set in Flask
+            const targetPercent = parseFloat(gauge.dataset.percentage);
+            const color = gauge.dataset.color;
+            const label = gauge.dataset.label;
+            
+            // Calculate circumference and the final offset
+            const radius = progressCircle.r.baseVal.value;
+            const circumference = 2 * Math.PI * radius;
+            const offset = circumference - (targetPercent / 100) * circumference;
+
+            // Set the dynamic styles
+            progressCircle.style.stroke = color;
+            labelText.textContent = label;
+            labelText.style.color = color;
+
+            // Animate the gauge
+            setTimeout(() => {
+                progressCircle.style.strokeDashoffset = offset;
+            }, 100);
+
+            // Animate the number counting up
+            let startValue = 0;
+            let duration = 1500; // Must match CSS transition time
+            let startTime = null;
+
+            function animateNumber(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const progress = timestamp - startTime;
+                let currentValue = (progress / duration) * targetPercent;
+                
+                if (currentValue > targetPercent) {
+                    currentValue = targetPercent;
+                }
+                
+                percentageText.textContent = `${currentValue.toFixed(2)}%`;
+                
+                if (progress < duration) {
+                    requestAnimationFrame(animateNumber);
+                } else {
+                    // Ensure the final value is exact
+                    percentageText.textContent = `${targetPercent.toFixed(2)}%`;
+                }
+            }
+            requestAnimationFrame(animateNumber);
+        });
+    </script>
+
+</body>
+</html>
